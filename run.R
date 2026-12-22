@@ -1,6 +1,6 @@
-# Run with Rscript run.R in a writable directory. Base R only.
+# Run with Rscript --vanilla run.R in a writable directory. Base R only.
+source("model.R")
 set.seed(20261222)
-B=100000L
 z=qnorm(.975)
 # Fontana & Held v1 Table 1, SC and DC (DC clinical threshold dominates)
 n0=2*88^2*c(((qnorm(.95)+qnorm(.8))/60)^2,(qnorm(.8)/10)^2)
@@ -8,23 +8,6 @@ tab=data.frame(rule=c("SC","DC"),nT=n0,nC=n0-20,total=2*n0-20)
 print(tab)
 stopifnot(all(round(tab$total,1)==c(33.2,199.4)))
 write.csv(tab,"table1.csv",row.names=FALSE)
-# Our standardized model. Positive drift = contemporary control better.
-# x = concurrent control mean. Returns posterior P(effect > truth)
-# for observed treatment mean minus truth = y, and posterior mean error.
-posterior=function(x,y,n,k,method){
- if(method=="EB") k=1/pmax(1/k,x^2-1/n) # plug-in marginal ML, capped
- m=x*n/(n+k)
- p=pnorm((y-m)/sqrt(1/40+1/(n+k)))
- if(method=="Mixture"){
-  # normal MAP approximation plus 20% unit-information prior
-  a=.8*dnorm(x,0,sqrt(1/k+1/n))
-  w=a/(a+.2*dnorm(x,0,sqrt(1+1/n)))
-  b=x*n/(n+1)
-  p=w*p+(1-w)*pnorm((y-b)/sqrt(1/40+1/(n+1)))
-  m=w*m+(1-w)*b
- }
- list(p=p,error=y-m)
-}
 # Independent deterministic check: integrate over control noise,
 # solving mixture cutoffs by bisection on the treatment mean.
 ref=function(n,k,d,method){

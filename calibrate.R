@@ -1,14 +1,7 @@
 # Each design gets one cutoff, chosen before simulations. No realized drift input.
-# Integrate over X on [-3,3], splitting at EB kinks. Composite Simpson rule.
-nodes=function(n,k,method){
- b=c(-3,3)
- if(method=="EB") b=sort(c(b,c(-1,1)*sqrt(1/k+1/n)))
- do.call(rbind,lapply(seq_len(length(b)-1),function(i){
-  N=2*ceiling((b[i+1]-b[i])*100)
-  data.frame(x=seq(b[i],b[i+1],length.out=N+1),
-    w=c(1,rep(c(4,2),N/2-1),4,1)*(b[i+1]-b[i])/N/3)
- }))
-}
+if (!file.exists("results.csv")) stop("Run run.R first to generate results.csv.")
+source("model.R")
+r=read.csv("results.csv")
 cal=function(nC,k,method,width){
  n=nC
  g=nodes(n,k,method);x=g$x

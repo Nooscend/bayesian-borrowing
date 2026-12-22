@@ -1,4 +1,7 @@
 # The zero-drift power crossover concerns range half-width, not realized drift.
+if (!file.exists("calibrated.csv")) stop("Run run.R (or calibrate.R after results.csv exists) first.")
+source("model.R")
+p65=pnorm(.6/sqrt(.065)-qnorm(.975))
 S=subset(read.csv("calibrated.csv"),nC==25 & k==15 & drift==0)
 S$gain_pp=100*(S$ref_power-p65)
 write.csv(S,"sensitivity.csv",row.names=FALSE)
